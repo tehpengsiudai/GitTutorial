@@ -1,0 +1,12 @@
+{
+  "name": "church-cell-app-scripts",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Local admin scripts for the Forever Praise cell group app (the app itself is plain static HTML/JS and needs no build step).",
+  "scripts": {
+    "set-passcode": "node scripts/set-passcode.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.0.0"
+  }
+}

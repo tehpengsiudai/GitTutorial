@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Forever Praise Cell Group</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Passcode gate -->
+  <div id="gate-screen" class="gate">
+    <div class="gate-card">
+      <div class="gate-emoji">🙏</div>
+      <h1>Forever Praise Cell Group</h1>
+      <p class="muted">Enter the group passcode to continue.</p>
+      <form id="gate-form">
+        <input type="password" id="gate-passcode" placeholder="Passcode" autocomplete="off" inputmode="text" required />
+        <button type="submit" class="primary-btn">Unlock</button>
+      </form>
+      <p id="gate-error" class="error" hidden>That passcode isn't right. Try again.</p>
+      <p id="gate-loading" class="muted" hidden>Checking…</p>
+    </div>
+  </div>
+
+  <!-- Main app -->
+  <div id="app" hidden>
+    <header class="app-header">
+      <span class="app-title">🙏 Forever Praise</span>
+      <button id="lock-btn" class="icon-btn" title="Lock app">🔒 Lock</button>
+    </header>
+
+    <main>
+      <section id="tab-prayer" class="tab-panel active">
+        <form id="prayer-form" class="card form-card">
+          <textarea id="prayer-text" placeholder="Share a prayer request…" maxlength="2000" required></textarea>
+          <div class="form-row">
+            <input type="text" id="prayer-name" placeholder="Your name (optional)" />
+            <label class="checkbox">
+              <input type="checkbox" id="prayer-anon" /> Post anonymously
+            </label>
+          </div>
+          <button type="submit" class="primary-btn">Post Request</button>
+        </form>
+
+        <div class="filter-row">
+          <button class="chip active" data-filter="active">Active</button>
+          <button class="chip" data-filter="answered">Answered</button>
+        </div>
+
+        <ul id="prayer-list" class="card-list"></ul>
+        <p id="prayer-empty" class="empty-state" hidden>No prayer requests yet. Be the first to share one.</p>
+      </section>
+
+      <section id="tab-sermon" class="tab-panel">
+        <button id="new-sermon-btn" class="primary-btn add-btn">+ New Sermon Note</button>
+        <ul id="sermon-list" class="card-list"></ul>
+        <p id="sermon-empty" class="empty-state" hidden>No sermon notes yet.</p>
+      </section>
+
+      <section id="tab-lessons" class="tab-panel">
+        <button id="new-lesson-btn" class="primary-btn add-btn">+ New Lesson Plan</button>
+        <ul id="lesson-list" class="card-list"></ul>
+        <p id="lesson-empty" class="empty-state" hidden>No lesson plans yet.</p>
+      </section>
+    </main>
+
+    <nav id="tabbar" class="tabbar">
+      <button class="tab-btn active" data-tab="prayer">
+        <span class="tab-icon">🙏</span><span>Prayer</span>
+      </button>
+      <button class="tab-btn" data-tab="sermon">
+        <span class="tab-icon">📖</span><span>Sermon</span>
+      </button>
+      <button class="tab-btn" data-tab="lessons">
+        <span class="tab-icon">📝</span><span>Lessons</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Sermon note editor modal -->
+  <div id="sermon-modal" class="modal" hidden>
+    <div class="modal-card">
+      <h2 id="sermon-modal-title">Sermon Note</h2>
+      <form id="sermon-form">
+        <input type="text" id="sermon-title" placeholder="Title" required />
+        <input type="text" id="sermon-scripture" placeholder="Scripture reference (e.g. John 3:16)" />
+        <textarea id="sermon-content" placeholder="Notes…" required></textarea>
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" data-close-modal="sermon-modal">Cancel</button>
+          <button type="submit" class="primary-btn">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lesson plan editor modal -->
+  <div id="lesson-modal" class="modal" hidden>
+    <div class="modal-card">
+      <h2 id="lesson-modal-title">Lesson Plan</h2>
+      <form id="lesson-form">
+        <input type="text" id="lesson-title" placeholder="Title" required />
+        <input type="date" id="lesson-date" required />
+        <textarea id="lesson-content" placeholder="Plan details…" required></textarea>
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" data-close-modal="lesson-modal">Cancel</button>
+          <button type="submit" class="primary-btn">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shareable image export modal -->
+  <div id="export-modal" class="modal" hidden>
+    <div class="modal-card export-card-modal">
+      <h2>Share as Image</h2>
+      <canvas id="export-canvas" width="1080" height="1080"></canvas>
+      <div class="modal-actions">
+        <button type="button" class="secondary-btn" data-close-modal="export-modal">Close</button>
+        <button type="button" id="export-download-btn" class="primary-btn">Download</button>
+        <button type="button" id="export-share-btn" class="primary-btn" hidden>Share</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="firebase-init.js"></script>
+  <script type="module" src="auth-gate.js"></script>
+  <script type="module" src="export-card.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

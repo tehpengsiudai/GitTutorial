@@ -1,0 +1,102 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // True once this request's anonymous uid has an unlocked session doc.
+    function isVerified() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/sessions/$(request.auth.uid));
+    }
+
+    // Holds the SHA-256 hash of the group passcode. Written once by the
+    // local admin script (scripts/set-passcode.js), never by a client.
+    match /secret/{docId} {
+      allow read, write: if false;
+    }
+
+    // Creating your own session doc IS the "enter passcode" action: the
+    // write is only accepted if the hashed passcode matches secret/config,
+    // which this get() can read even though clients never can directly.
+    match /sessions/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['passcodeHash', 'verifiedAt'])
+        && request.resource.data.passcodeHash is string
+        && request.resource.data.passcodeHash ==
+             get(/databases/$(database)/documents/secret/config).data.passcodeHash;
+      allow update, delete: if false;
+    }
+
+    match /prayer_requests/{id} {
+      allow read: if isVerified();
+
+      allow create: if isVerified()
+        && request.resource.data.keys().hasOnly(
+             ['text', 'name', 'authorUid', 'createdAt', 'answered', 'answeredAt', 'prayingUids'])
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 2000
+        && request.resource.data.answered == false
+        && request.resource.data.prayingUids.size() == 0;
+
+      allow update: if isVerified() && (
+        // Tap "praying for this": add or remove only your own uid.
+        (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['prayingUids']))
+          && (
+            (request.resource.data.prayingUids.size() == resource.data.prayingUids.size() + 1
+              && request.resource.data.prayingUids.hasAll(resource.data.prayingUids)
+              && request.resource.data.prayingUids.hasAny([request.auth.uid]))
+            ||
+            (request.resource.data.prayingUids.size() == resource.data.prayingUids.size() - 1
+              && resource.data.prayingUids.hasAll(request.resource.data.prayingUids)
+              && resource.data.prayingUids.hasAny([request.auth.uid]))
+          )
+        )
+        ||
+        // Mark answered / unanswered.
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answered', 'answeredAt']))
+      );
+
+      allow delete: if isVerified() && resource.data.authorUid == request.auth.uid;
+    }
+
+    match /sermon_notes/{id} {
+      allow read: if isVerified();
+
+      allow create: if isVerified()
+        && request.resource.data.keys().hasOnly(['title', 'scripture', 'content', 'createdAt', 'authorUid'])
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0;
+
+      allow update: if isVerified()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'scripture', 'content']);
+
+      allow delete: if isVerified();
+    }
+
+    match /lesson_plans/{id} {
+      allow read: if isVerified();
+
+      allow create: if isVerified()
+        && request.resource.data.keys().hasOnly(['title', 'date', 'content', 'createdAt', 'authorUid'])
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0;
+
+      allow update: if isVerified()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'date', 'content']);
+
+      allow delete: if isVerified();
+    }
+
+    // Deny anything not explicitly matched above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
